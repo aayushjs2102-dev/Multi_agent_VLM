@@ -163,7 +163,7 @@ class BenchmarkPipeline:
         samples: list[BenchmarkSample],
         mode: Literal["B1", "B2"],
         output_jsonl: Path,
-        run_benchmark.pyresume: bool = True,
+        resume: bool = True,
     ) -> list[PipelineTrace]:
         output_jsonl.parent.mkdir(parents=True, exist_ok=True)
         existing = load_completed_traces(output_jsonl) if resume else {}
