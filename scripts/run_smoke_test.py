@@ -87,17 +87,13 @@ def main() -> None:
     )
     grounder.load()
 
-    for phrase in ["cat", "remote control", "red bicycle"]:
-        det = grounder.best_detection(img, phrase)
-        if det:
-            b = det.box
-            print(
-                f"[GROUNDER] '{phrase}' -> logit={det.raw_logit:+.3f}, "
-                f"p_raw={det.raw_prob:.3f}, p_cal={det.calibrated_prob:.3f}, "
-                f"box=[{b.x1:.0f}, {b.y1:.0f}, {b.x2:.0f}, {b.y2:.0f}]"
-            )
-        else:
-            print(f"[GROUNDER] '{phrase}' -> NO DETECTION (p=0.000)")
+    test_phrases = ["cat", "striped cat", "remote control", "pink couch", "red bicycle", "blue dog"]
+    for phrase in test_phrases:
+        det_conj = grounder.best_detection(img, phrase, scoring="conjunctive")
+        det_max = grounder.best_detection(img, phrase, scoring="max")
+        c_str = f"p={det_conj.raw_prob:.3f} (logit={det_conj.raw_logit:+.2f})" if det_conj else "NO DET"
+        m_str = f"p={det_max.raw_prob:.3f} (logit={det_max.raw_logit:+.2f})" if det_max else "NO DET"
+        print(f"[GROUNDER] '{phrase:14s}' | conjunctive: {c_str:24s} | max-baseline: {m_str}")
 
     grounder_time = time.perf_counter() - t1
     peak_total = get_peak_vram_mb()
