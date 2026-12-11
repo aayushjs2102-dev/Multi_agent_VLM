@@ -1,0 +1,55 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# Testing & linters
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Jupyter & Colab
+.ipynb_checkpoints/
+
+# Secrets & environment files
+.env
+.env.*
+.github_token
+
+# Project datasets, outputs & logs
+data/
+outputs/
+*.jsonl
+*.log
+
+# Model weights & experiment trackers
+*.pt
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.onnx
+.cache/
+wandb/
+mlruns/
+
+# macOS & IDE
+.DS_Store
+._*
+.vscode/
+.idea/

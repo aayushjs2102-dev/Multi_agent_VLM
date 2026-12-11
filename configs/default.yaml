@@ -1,0 +1,28 @@
+models:
+  vlm_id: "Qwen/Qwen3-VL-4B-Instruct"
+  grounder_id: "IDEA-Research/grounding-dino-base"
+  vlm_load_in_4bit: true
+  vlm_attn_implementation: "sdpa"
+  vlm_max_image_side: 1024
+  vlm_min_pixels: 50176       # 224 * 224
+  vlm_max_pixels: 1048576     # 1024 * 1024
+  vlm_max_new_tokens: 256
+
+grounding:
+  raw_box_threshold: 0.05     # Keep weak boxes so calibration & cropping see contested claims
+  raw_text_threshold: 0.05
+  temperature: 1.0            # Initial T*; fitted offline via NLL in Stage 3
+  spatial_beta: 0.25
+
+thresholds:
+  tau_low: 0.25
+  tau_high: 0.65
+  tau_abstain: 0.55
+
+crop_controller:
+  padding_alpha: 0.35
+  min_crop_floor: 128
+  target_resolution: 512
+  fusion_lambda: 0.65
+  max_hops: 2
+  tile_overlap: 0.20
