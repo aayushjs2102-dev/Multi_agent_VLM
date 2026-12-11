@@ -54,16 +54,19 @@ class Qwen3VLWrapper:
         self.model = None
 
     @staticmethod
-    def _detect_device() -> str:
-        if torch.cuda.is_available():
-            return "cuda"
-        if torch.backends.mps.is_available():
-            return "mps"
-        return "cpu"
+    def _select_compute_dtype(self) -> torch.dtype:
+            if self.device == "cuda" and torch.cuda.is_available():
+                major, _ = torch.cuda.get_device_capability(0)
+                return torch.bfloat16 if major >= 8 else torch.float16
+            if self.device == "mps":
+                return torch.float16
+            return torch.float32
 
     def load(self) -> None:
         if self.model is not None:
             return
+
+        compute_dtype = self._select_compute_dtype()
 
         self.processor = AutoProcessor.from_pretrained(
             self.model_id,
@@ -72,33 +75,24 @@ class Qwen3VLWrapper:
         )
 
         load_kwargs: dict = {
+            "dtype": compute_dtype,
             "attn_implementation": self.attn_implementation,
         }
 
-        if self.device == "cuda":
-            compute_dtype = (
-                torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        if self.load_in_4bit and self.device == "cuda":
+            load_kwargs["quantization_config"] = BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type="nf4",
+                bnb_4bit_use_double_quant=True,
+                bnb_4bit_compute_dtype=compute_dtype,
             )
             load_kwargs["device_map"] = "auto"
-            if self.load_in_4bit:
-                load_kwargs["quantization_config"] = BitsAndBytesConfig(
-                    load_in_4bit=True,
-                    bnb_4bit_quant_type="nf4",
-                    bnb_4bit_use_double_quant=True,
-                    bnb_4bit_compute_dtype=compute_dtype,
-                )
-            else:
-                load_kwargs["dtype"] = compute_dtype
-        elif self.device == "mps":
-            # bitsandbytes 4-bit is unsupported on Apple Silicon MPS; use fp16 (~8 GB)
-            load_kwargs["dtype"] = torch.float16
-            load_kwargs["device_map"] = {"": "mps"}
         else:
-            load_kwargs["dtype"] = torch.float32
-            load_kwargs["device_map"] = {"": "cpu"}
+            load_kwargs["device_map"] = self.device
 
         self.model = AutoModelForImageTextToText.from_pretrained(
-            self.model_id, **load_kwargs
+            self.model_id,
+            **load_kwargs,
         )
         self.model.eval()
 
