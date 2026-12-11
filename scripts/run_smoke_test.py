@@ -81,19 +81,24 @@ def main() -> None:
     t1 = time.perf_counter()
     grounder = BlindGroundingDINOWrapper(
         model_id=mcfg["grounder_id"],
+        verifier_id=mcfg["verifier_id"],
         raw_box_threshold=gcfg["raw_box_threshold"],
         raw_text_threshold=gcfg["raw_text_threshold"],
+        proposal_top_k=gcfg["proposal_top_k"],
+        nms_iou_threshold=gcfg["nms_iou_threshold"],
+        verify_box_pad=gcfg["verify_box_pad"],
         temperature=gcfg["temperature"],
+        platt_bias=gcfg["platt_bias"],
     )
     grounder.load()
 
     test_phrases = ["cat", "striped cat", "remote control", "pink couch", "red bicycle", "blue dog"]
     for phrase in test_phrases:
-        det_conj = grounder.best_detection(img, phrase, scoring="conjunctive")
-        det_max = grounder.best_detection(img, phrase, scoring="max")
-        c_str = f"p={det_conj.raw_prob:.3f} (logit={det_conj.raw_logit:+.2f})" if det_conj else "NO DET"
-        m_str = f"p={det_max.raw_prob:.3f} (logit={det_max.raw_logit:+.2f})" if det_max else "NO DET"
-        print(f"[GROUNDER] '{phrase:14s}' | conjunctive: {c_str:24s} | max-baseline: {m_str}")
+        det_ver = grounder.best_detection(img, phrase, use_verifier=True)
+        det_only = grounder.best_detection(img, phrase, use_verifier=False)
+        v_str = f"logit={det_ver.raw_logit:+6.2f} (p={det_ver.raw_prob:.4f})" if det_ver else "NO DET"
+        d_str = f"p={det_only.raw_prob:.3f}" if det_only else "NO DET"
+        print(f"[GROUNDER] '{phrase:14s}' | GDINO+SigLIP2: {v_str:25s} | GDINO-only: {d_str}")
 
     grounder_time = time.perf_counter() - t1
     peak_total = get_peak_vram_mb()

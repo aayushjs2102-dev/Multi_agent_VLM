@@ -54,9 +54,10 @@ class BoundingBox(BaseModel):
 class DetectionResult(BaseModel):
     phrase: str
     box: BoundingBox
-    raw_logit: float
-    raw_prob: float
-    calibrated_prob: float
+    raw_logit: float          # Verifier (SigLIP 2) logit when enabled, else detector logit
+    raw_prob: float           # sigmoid(raw_logit)
+    calibrated_prob: float    # sigmoid((raw_logit + platt_bias) / temperature)
+    detector_prob: float = 0.0
 
 
 class AtomicClaim(BaseModel):
